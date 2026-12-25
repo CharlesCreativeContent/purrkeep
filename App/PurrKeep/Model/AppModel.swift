@@ -59,6 +59,9 @@ final class AppModel {
     @ObservationIgnored private let ledger: BackupLedger
     @ObservationIgnored private let reviewURL: URL
     @ObservationIgnored private var scanNumber = 0
+    @ObservationIgnored private var connectNumber = 0
+    /// Batches put off with “Later” go to the back until the app is next launched.
+    @ObservationIgnored private var postponed: Set<String> = []
 
     /// How many batches to back up ahead of the user. Limited because fetching originals from
     /// iCloud takes up room on the phone, which is what we're short of.
@@ -138,10 +141,12 @@ final class AppModel {
     func reconnect() {
         guard let saved else { return }
         connection = .connecting
+        connectNumber += 1
+        let number = connectNumber
         Task {
             let result = await Self.offMain { Result { try saved.open() } }
             // The user may have picked something else in the meantime.
-            guard case .connecting = connection, self.saved?.name == saved.name else { return }
+            guard case .connecting = connection, number == connectNumber else { return }
             switch result {
             case .success(let destination):
                 connection = .connected(destination)
@@ -182,7 +187,7 @@ final class AppModel {
         guard number == scanNumber else { return }
         guard review == self.review else { return await scan() }
         entries = Dictionary(all.map { ($0.item.id, $0) }) { $1 }
-        batches = found
+        batches = found.filter { !postponed.contains($0.id) } + found.filter { postponed.contains($0.id) }
         hasScanned = true
         if photoAccess == .authorized {
             var pruned = self.review
@@ -210,6 +215,7 @@ final class AppModel {
     }
 
     func postpone(_ batch: Batch) {
+        postponed.insert(batch.id)
         batches.removeAll { $0.id == batch.id }
         batches.append(batch)
         startBackups()

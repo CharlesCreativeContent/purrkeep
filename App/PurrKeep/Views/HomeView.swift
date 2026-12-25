@@ -3,6 +3,7 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openURL) private var openURL
 
     private var left: Int { model.batches.reduce(0) { $0 + $1.items.count } }
     private var similar: Int { model.batches.count { $0.kind == .similar } }
@@ -21,6 +22,13 @@ struct HomeView: View {
                         .accessibilityIdentifier("start")
                 }
                 ConnectionCard()
+                if model.photoAccess == .limited {
+                    Button { openURL(URL(string: UIApplication.openSettingsURLString)!) } label: {
+                        Label("PurrKeep can only see the photos you picked. Tap to give it full access.", systemImage: "eye.slash")
+                            .font(.subheadline).multilineTextAlignment(.leading).card()
+                    }
+                    .buttonStyle(.plain)
+                }
                 NavigationLink { LitterBoxView() } label: { litterBox }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("litter-box")
