@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+.swiftpm/
+xcuserdata/
+DerivedData/
+build/
+*.xcresult
+helper/dist/
+helper/purrkeep-helper*
+Packages/PurrKeepCore/Package.resolved

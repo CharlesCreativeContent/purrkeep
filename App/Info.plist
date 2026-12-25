@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).pair</string>
+			<key>CFBundleURLSchemes</key>
+			<array><string>purrkeep</string></array>
+		</dict>
+	</array>
+	<!-- The app only ever connects to the paired computer, over TLS, and checks its exact certificate
+	     itself. ATS would reject that certificate for not coming from a public authority. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>PurrKeep finds similar photos and videos, copies them to your own drive or computer, and removes the ones you choose not to keep.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera scans the pairing code on your computer.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>PurrKeep copies your photos and videos to your computer over your own Wi-Fi.</string>
+</dict>
+</plist>
