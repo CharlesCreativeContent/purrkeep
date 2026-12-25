@@ -58,9 +58,10 @@ final class EndToEndTests: XCTestCase {
         XCTAssertEqual(decide.label, "Remove all 2")
         shot("6-video-group")
         decide.tap()
-        let confirm = app.buttons["Remove all 2"].allElementsBoundByIndex
-        XCTAssertGreaterThan(confirm.count, 0)
-        app.sheets.buttons["Remove all 2"].firstMatch.tap()
+        // The confirmation has the same label as the button that opened it.
+        let confirm = app.buttons.matching(NSPredicate(format: "label == 'Remove all 2' AND identifier != 'decide'")).firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        confirm.tap()
 
         // Then the one-offs. Keep them all for now.
         XCTAssertTrue(app.staticTexts["One-off shots"].waitForExistence(timeout: 10))

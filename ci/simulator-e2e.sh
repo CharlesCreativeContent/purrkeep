@@ -20,9 +20,10 @@ core=$!
 
 runtime=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; print([r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and "iOS" in r["name"]][-1])')
 type=$(xcrun simctl list runtimes -j | python3 -c '
-import json, sys
+import json, re, sys
 r = [r for r in json.load(sys.stdin)["runtimes"] if r["identifier"] == sys.argv[1]][0]
-print([t["identifier"] for t in r["supportedDeviceTypes"] if t["productFamily"] == "iPhone"][-1])' "$runtime")
+phones = [t for t in r["supportedDeviceTypes"] if re.fullmatch(r"iPhone \d+", t["name"])]
+print(max(phones, key=lambda t: int(t["name"].split()[1]))["identifier"])' "$runtime")
 echo "Simulator: $type on $runtime"
 device=$(xcrun simctl create PurrKeepTest "$type" "$runtime")
 trap 'kill $helper 2>/dev/null || true; xcrun simctl delete "$device" >/dev/null 2>&1 || true' EXIT
