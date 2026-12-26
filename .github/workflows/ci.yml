@@ -1,0 +1,60 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  helper:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: helper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: helper/go.mod
+          cache-dependency-path: helper/go.sum
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Build for every computer
+        if: runner.os == 'Linux'
+        run: |
+          GOOS=windows GOARCH=amd64 go build -trimpath -o dist/purrkeep-helper-windows.exe .
+          GOOS=darwin GOARCH=arm64 go build -trimpath -o dist/purrkeep-helper-mac-apple-silicon .
+          GOOS=darwin GOARCH=amd64 go build -trimpath -o dist/purrkeep-helper-mac-intel .
+          GOOS=linux GOARCH=amd64 go build -trimpath -o dist/purrkeep-helper-linux .
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: purrkeep-helper
+          path: helper/dist
+
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26] # an older and a newer Xcode and iOS
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: helper/go.mod
+          cache-dependency-path: helper/go.sum
+      - run: ci/simulator-e2e.sh "$RUNNER_TEMP/e2e"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/e2e/shots
+            ${{ runner.temp }}/e2e/helper.log
