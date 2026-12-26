@@ -29,7 +29,20 @@ With a free Apple ID the app stops opening after 7 days, until you run it from X
 
 ## Back up to a computer
 
-iOS doesn't let apps copy files to a computer over the charging cable, so this works over Wi-Fi with a small helper program.
+iOS doesn't let apps copy files to a computer over the charging cable, so this works over Wi-Fi with a small helper.
+
+### Mac
+
+1. Open the latest successful [CI run](../../actions) on `main` and download **PurrKeep-Helper-for-Mac** from the bottom of the page. You need to be signed in to GitHub.
+2. Unzip it and drag **PurrKeep Helper** to Applications.
+3. Open it. The app isn't notarized by Apple, so macOS blocks it the first time: go to **System Settings > Privacy & Security** and click **Open Anyway**.
+4. Scan the code with PurrKeep on the iPhone, and leave the window open while it backs up.
+
+Click **Change…** in the window to back up somewhere else, such as a drive plugged into the Mac.
+
+To build the app yourself you need Xcode and Go: `mac/build.sh build/mac`.
+
+### Windows, Linux, or from the command line
 
 With [Go](https://go.dev/dl/) installed:
 
@@ -37,7 +50,7 @@ With [Go](https://go.dev/dl/) installed:
 cd helper && go run .
 ```
 
-This opens a page with the QR code. Ready-made programs for Mac, Windows and Linux are attached to each [CI run](../../actions) as `purrkeep-helper`. They aren't signed, so macOS and Windows will warn before opening them.
+This opens a page with the QR code. Ready-made programs are attached to each [CI run](../../actions) as `purrkeep-helper`. They aren't signed, so macOS and Windows will warn before opening them.
 
 Backups go to `Pictures/PurrKeep`. To use another folder, such as a drive plugged into the computer:
 
@@ -56,6 +69,7 @@ The connection is encrypted. The QR code carries the helper's certificate finger
 | `App` | The SwiftUI app and its end-to-end test |
 | `Packages/PurrKeepCore` | Grouping, backup writing and checking, and the record of what's backed up. No UI, and tests run on Mac or Linux |
 | `helper` | The computer helper, in Go |
+| `mac` | The Mac app around the helper |
 | `ci` | Runs the app in a simulator against a real helper |
 
 ```bash

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>com.charlescreativecontent.purrkeep.helper</string>
+	<key>CFBundleName</key><string>PurrKeep Helper</string>
+	<key>CFBundleExecutable</key><string>PurrKeep Helper</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>1.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>LSMinimumSystemVersion</key><string>14.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.photography</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSLocalNetworkUsageDescription</key><string>PurrKeep receives photos and videos from your iPhone over your own Wi-Fi.</string>
+	<key>NSRemovableVolumesUsageDescription</key><string>PurrKeep saves your backups on the drive you chose.</string>
+	<key>NSNetworkVolumesUsageDescription</key><string>PurrKeep saves your backups on the drive you chose.</string>
+	<key>NSDesktopFolderUsageDescription</key><string>PurrKeep saves your backups in the folder you chose.</string>
+	<key>NSDocumentsFolderUsageDescription</key><string>PurrKeep saves your backups in the folder you chose.</string>
+	<key>NSDownloadsFolderUsageDescription</key><string>PurrKeep saves your backups in the folder you chose.</string>
+</dict>
+</plist>

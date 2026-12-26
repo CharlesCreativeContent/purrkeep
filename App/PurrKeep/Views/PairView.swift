@@ -11,7 +11,7 @@ struct PairView: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
-                Label("Start the PurrKeep helper on your computer. It opens a page with a QR code.", systemImage: "1.circle.fill")
+                Label("Open PurrKeep Helper on your computer. It shows a QR code.", systemImage: "1.circle.fill")
                 Label("Put your iPhone and computer on the same Wi-Fi.", systemImage: "2.circle.fill")
                 Label(cameraAllowed ? "Point the camera at the code." : "Open the Camera app and scan the code.",
                       systemImage: "3.circle.fill")

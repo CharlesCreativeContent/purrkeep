@@ -12,9 +12,19 @@ import (
 
 const maxChunk = 64 << 20
 
-func NewAPI(s *Store, token string) http.Handler {
+// Event tells the Mac app what's going on, one JSON object per line.
+type Event struct {
+	Event string `json:"event"` // "ready", "connected" or "saved"
+	Link  string `json:"link,omitempty"`
+	Dir   string `json:"dir,omitempty"`
+	Path  string `json:"path,omitempty"`
+	Size  int64  `json:"size,omitempty"`
+}
+
+func NewAPI(s *Store, token string, notify func(Event)) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/info", func(w http.ResponseWriter, r *http.Request) {
+		notify(Event{Event: "connected"})
 		info := map[string]any{"id": s.ID}
 		if free, err := freeBytes(s.root); err == nil {
 			info["freeBytes"] = free
@@ -44,6 +54,9 @@ func NewAPI(s *Store, token string) http.Handler {
 	})
 	mux.HandleFunc("POST /v1/uploads/{id}/finish", func(w http.ResponseWriter, r *http.Request) {
 		file, err := s.Finish(r.PathValue("id"), r.URL.Query().Get("sha256"))
+		if err == nil {
+			notify(Event{Event: "saved", Path: file.Path, Size: file.Size})
+		}
 		reply(w, file, err)
 	})
 	mux.HandleFunc("DELETE /v1/uploads/{id}", func(w http.ResponseWriter, r *http.Request) {

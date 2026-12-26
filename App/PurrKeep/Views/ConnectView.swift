@@ -19,7 +19,7 @@ struct ConnectView: View {
                        detail: "Plug the drive into your iPhone, then pick it under Locations.") { pickingFolder = true }
                     .accessibilityIdentifier("choose-drive")
                 choice("Computer", icon: "laptopcomputer",
-                       detail: "Copy over Wi-Fi to a Mac or PC running the PurrKeep helper.") { pairing = true }
+                       detail: "Copy over Wi-Fi to a Mac or PC running PurrKeep Helper.") { pairing = true }
                     .accessibilityIdentifier("choose-computer")
             }
             .padding(20)
