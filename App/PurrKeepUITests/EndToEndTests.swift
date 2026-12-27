@@ -6,15 +6,19 @@ final class EndToEndTests: XCTestCase {
     private let app = XCUIApplication()
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
 
+    /// Shared CI machines can be over 20 times slower than usual. Waits end as soon as they succeed,
+    /// so this only costs time when something is really missing.
+    private let patience: TimeInterval = 90
+
     override func setUp() { continueAfterFailure = false }
 
     @MainActor func testConnectScreen() throws {
         app.launchArguments = ["-AppleLanguages", "(en)"]
         app.launch()
-        guard app.buttons["choose-drive"].waitForExistence(timeout: 20) else { throw XCTSkip("already paired") }
+        guard app.buttons["choose-drive"].waitForExistence(timeout: patience) else { throw XCTSkip("already paired") }
         shot("1-connect")
         app.buttons["choose-computer"].tap()
-        XCTAssertTrue(app.staticTexts["Pair a computer"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Pair a computer"].waitForExistence(timeout: patience))
     }
 
     @MainActor func testSortBackUpAndRemove() throws {
@@ -24,20 +28,23 @@ final class EndToEndTests: XCTestCase {
         app.launch()
 
         let allow = app.buttons["Allow photo access"]
-        if allow.waitForExistence(timeout: 5) {
+        let start = app.buttons["start"]
+        let deadline = Date().addingTimeInterval(patience)
+        while !allow.exists, !start.exists, Date() < deadline { usleep(300_000) }
+        if allow.exists {
             shot("2-access")
             allow.tap()
             let full = springboard.buttons["Allow Full Access"]
-            XCTAssertTrue(full.waitForExistence(timeout: 15))
+            XCTAssertTrue(full.waitForExistence(timeout: patience), "no photo permission prompt. \(springboard.debugDescription)")
             full.tap()
         }
-        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: 30))
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Connected'")).firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.buttons["start"].waitForExistence(timeout: patience))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH 'Connected'")).firstMatch.waitForExistence(timeout: patience))
         shot("3-home")
 
         // Newest group: three photos a second apart. Keep the middle one.
         app.buttons["start"].tap()
-        XCTAssertTrue(app.buttons["tile-2"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["tile-2"].waitForExistence(timeout: patience))
         XCTAssertFalse(app.buttons["tile-3"].exists)
         app.buttons["tile-1"].tap()
         let decide = app.buttons["decide"]
@@ -46,31 +53,31 @@ final class EndToEndTests: XCTestCase {
         shot("4-review")
 
         app.buttons["View photo 2"].tap()
-        XCTAssertTrue(app.buttons["Keeping"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Keeping"].waitForExistence(timeout: patience))
         sleep(2)
         shot("5-viewer")
         app.buttons["Done"].tap()
         decide.tap()
 
         // Next group: a photo and a video. Keep neither.
-        XCTAssertTrue(app.buttons["Play video 2"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Play video 2"].waitForExistence(timeout: patience))
         waitUntil(decide, "enabled == true")
         XCTAssertEqual(decide.label, "Remove all 2")
         shot("6-video-group")
         decide.tap()
         // The confirmation has the same label as the button that opened it.
         let confirm = app.buttons.matching(NSPredicate(format: "label == 'Remove all 2' AND identifier != 'decide'")).firstMatch
-        XCTAssertTrue(confirm.waitForExistence(timeout: 10))
+        XCTAssertTrue(confirm.waitForExistence(timeout: patience))
         confirm.tap()
 
         // Then the one-offs. Keep them all for now.
-        XCTAssertTrue(app.staticTexts["One-off shots"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["One-off shots"].waitForExistence(timeout: patience))
         shot("7-singles")
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         app.buttons["litter-box"].tap()
         let empty = app.buttons["empty"]
-        XCTAssertTrue(empty.waitForExistence(timeout: 10))
+        XCTAssertTrue(empty.waitForExistence(timeout: patience))
         XCTAssertTrue(empty.label.hasPrefix("Remove 4 from iPhone ("), empty.label)
         shot("8-litter-box")
 
@@ -82,19 +89,19 @@ final class EndToEndTests: XCTestCase {
 
         empty.tap()
         tapSystem("Delete")
-        XCTAssertTrue(app.staticTexts["4 items removed"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["4 items removed"].waitForExistence(timeout: patience))
         shot("9-removed")
         app.buttons["Done"].tap()
-        XCTAssertTrue(app.staticTexts["Clean as a whisker"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Clean as a whisker"].waitForExistence(timeout: patience))
 
         // Choices survive a relaunch.
         app.terminate()
         app.launch()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH '4 removed so far'")).firstMatch.waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label BEGINSWITH '4 removed so far'")).firstMatch.waitForExistence(timeout: patience))
     }
 
     @MainActor private func tapSystem(_ labels: String...) {
-        let deadline = Date().addingTimeInterval(20)
+        let deadline = Date().addingTimeInterval(patience)
         while Date() < deadline {
             for host in [springboard, app] {
                 for label in labels where host.alerts.buttons[label].exists {
@@ -110,7 +117,7 @@ final class EndToEndTests: XCTestCase {
 
     @MainActor private func waitUntil(_ element: XCUIElement, _ condition: String) {
         let done = XCTNSPredicateExpectation(predicate: NSPredicate(format: condition), object: element)
-        XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: 40), .completed, "\(element) never became \(condition)")
+        XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: patience), .completed, "\(element) never became \(condition)")
     }
 
     @MainActor private func shot(_ name: String) {
