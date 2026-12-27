@@ -5,7 +5,7 @@ An iPhone app for people whose camera roll is mostly cats. It finds photos and v
 ## How it works
 
 1. **Connect.** Plug a drive into the iPhone, or pair a computer by scanning a QR code.
-2. **Back up.** Each group of similar shots is copied, then read back and compared with the original. Live Photos, edits and RAW files are copied in full.
+2. **Back up.** Each group of similar shots is copied, then read back and compared with the original. For an edited photo that means both the original and the edited version, and for a Live Photo both the photo and its video. iPhone's internal editing data is left out.
 3. **Choose.** Tap the ones to keep. The rest go in the litter box, where they can still be rescued. After the similar shots, PurrKeep goes through everything else.
 4. **Empty the litter box.** PurrKeep checks that every backup is still there, then iOS asks for confirmation and removes the items.
 5. **Clear Recently Deleted.** iPhone keeps removed items for up to 30 days, and they use space until then. Apps can't clear that album, so PurrKeep shows how to do it in Photos.

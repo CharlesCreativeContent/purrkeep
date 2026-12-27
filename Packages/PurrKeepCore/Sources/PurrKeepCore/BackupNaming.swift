@@ -3,14 +3,12 @@ import Foundation
 public enum BackupNaming {
     /// Which part of a photo a file holds. A Live Photo or an edited shot has several.
     public enum Part: Sendable {
-        case original, edited, adjustments, editBase, other
+        case original, edited, other
 
         var suffix: String {
             switch self {
             case .original: ""
             case .edited: "_edited"
-            case .adjustments: "_adjustments"
-            case .editBase: "_editbase"
             case .other: "_extra"
             }
         }
