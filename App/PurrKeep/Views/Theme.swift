@@ -1,5 +1,10 @@
 import SwiftUI
 
+enum Links {
+    static let help = URL(string: "https://charlescreativecontent.github.io/purrkeep/")!
+    static let privacy = URL(string: "https://charlescreativecontent.github.io/purrkeep/privacy.html")!
+}
+
 /// A black cat with green eyes, on pale sage by day and near-black by night.
 enum Theme {
     static let background = dynamic(light: 0xEEF3EC, dark: 0x121613)

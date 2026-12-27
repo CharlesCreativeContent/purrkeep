@@ -11,13 +11,16 @@
 			<array><string>purrkeep</string></array>
 		</dict>
 	</array>
-	<!-- The app only ever connects to the paired computer, over TLS, and checks its exact certificate
-	     itself. ATS would reject that certificate for not coming from a public authority. -->
+	<!-- The app only connects to the paired computer on the local network, over TLS, and checks its
+	     exact certificate itself. No public authority issues certificates for home computers. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
-		<key>NSAllowsArbitraryLoads</key>
+		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<!-- Only encryption built into iOS: HTTPS, and checksums to verify copies. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>PurrKeep finds similar photos and videos, copies them to your own drive or computer, and removes the ones you choose not to keep.</string>
 	<key>NSCameraUsageDescription</key>

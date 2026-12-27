@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>PurrKeep</title>
+<meta name="description" content="Back up photos and videos, then choose which ones stay on your iPhone.">
+<link rel="icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#eef3ec;--card:#fff;--ink:#232b26;--soft:#56635a;--link:#1f7448;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#121613;--card:#1e2420;--ink:#eaf1ea;--soft:#a3b1a7;--link:#9be07a;--on:#10210f}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+main{max-width:42rem;margin:0 auto;padding:48px 20px 72px}
+h1{font-size:2.2rem;line-height:1.15;margin:0 0 12px}h2{font-size:1.35rem;margin:40px 0 8px}h3{margin:20px 0 4px;font-size:1.05rem}
+p,ul,ol{margin:0 0 14px}li{margin-bottom:6px}a{color:var(--link)}.soft{color:var(--soft)}
+.button{display:inline-block;background:var(--link);color:var(--on);text-decoration:none;font-weight:600;padding:12px 20px;border-radius:14px}
+.card{background:var(--card);border-radius:20px;padding:18px 22px;margin:18px 0}.icon{width:96px;border-radius:22px;margin-bottom:20px}
+</style>
+<main>
+<img class="icon" src="icon.png" alt="">
+<h1>PurrKeep</h1>
+<p>Finds photos and videos taken seconds apart, copies them to your own drive or computer, and lets you choose which ones stay on your iPhone.</p>
+
+<h2>PurrKeep Helper for Mac</h2>
+<p>To back up to a Mac over Wi-Fi, install this small app on it. It needs macOS 14 or later. You don't need it for a USB drive.</p>
+<p><a class="button" href="https://github.com/CharlesCreativeContent/purrkeep/releases/latest/download/PurrKeep-Helper.zip">Download for Mac</a></p>
+<ol>
+<li>Unzip it, drag <b>PurrKeep Helper</b> to Applications, and open it.</li>
+<li>Put your iPhone and Mac on the same Wi-Fi.</li>
+<li>In PurrKeep on your iPhone, choose <b>Computer</b> and scan the code on your Mac.</li>
+<li>Keep both open while backing up.</li>
+</ol>
+<p>On Windows or Linux there is a <a href="https://github.com/CharlesCreativeContent/purrkeep#windows-linux-or-from-the-command-line">command-line version</a>.</p>
+
+<h2>Using a USB drive</h2>
+<ul>
+<li>iPhone 15 and later take USB-C drives directly. Earlier models need Apple's Lightning to USB 3 Camera Adapter, and most drives need power through it.</li>
+<li>Format the drive as exFAT or APFS. iPhone can't write to NTFS, and FAT32 can't hold files over 4 GB.</li>
+<li>Plug it in, choose <b>USB drive</b>, and pick the drive under Locations.</li>
+</ul>
+
+<h2>Common questions</h2>
+<h3>I removed photos, but my iPhone is still full</h3>
+<p>iPhone keeps removed items for up to 30 days. To get the space back now, open Photos, find <b>Recently Deleted</b>, and delete everything there.</p>
+<h3>What happens with iCloud Photos?</h3>
+<div class="card">If iCloud Photos is on, anything you remove from your iPhone also leaves iCloud and your other devices. Your PurrKeep backup is then the only copy, so consider keeping a second one.</div>
+<h3>I removed something by mistake</h3>
+<p>Look in Recently Deleted in Photos first. After that, it's in your backup, sorted into folders by year and month.</p>
+<h3>Why are there two files for one photo?</h3>
+<p>An edited photo is saved as the original and the edited version. A Live Photo is saved as a photo and a short video.</p>
+<h3>My iPhone can't find my computer</h3>
+<p>Check that both are on the same Wi-Fi and that PurrKeep Helper is open. On your iPhone, open Settings, Privacy &amp; Security, Local Network, and turn on PurrKeep. Guest networks often stop devices from seeing each other.</p>
+
+<h2>Get help</h2>
+<p><a href="https://github.com/CharlesCreativeContent/purrkeep/issues">Ask a question or report a problem</a>. That page is public, so please don't post personal photos or your pairing code.</p>
+<p class="soft"><a href="privacy.html">Privacy policy</a></p>
+</main>
+</html>
