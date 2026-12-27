@@ -26,6 +26,10 @@ struct SettingsView: View {
             } footer: {
                 Text("\(model.review.kept.count) kept so far.")
             }
+            Section {
+                Link("Help", destination: Links.help)
+                Link("Privacy policy", destination: Links.privacy)
+            }
         }
         .scrollContentBackground(.hidden)
         .background(Theme.background)

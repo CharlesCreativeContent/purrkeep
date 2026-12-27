@@ -28,9 +28,9 @@ lipo -create "$work"/app-* -output "$app/Contents/MacOS/PurrKeep Helper"
 lipo -create "$work"/helper-* -output "$app/Contents/MacOS/purrkeep-helper"
 iconutil -c icns "$work/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 
-# Signed for this build only ("-"). Set SIGN_IDENTITY to a Developer ID to sign it properly.
-codesign --force --options runtime --sign "${SIGN_IDENTITY:--}" "$app/Contents/MacOS/purrkeep-helper"
-codesign --force --options runtime --sign "${SIGN_IDENTITY:--}" "$app"
+# Signed for this build only. mac/notarize.sh signs it for sharing.
+codesign --force --options runtime --sign - "$app/Contents/MacOS/purrkeep-helper"
+codesign --force --options runtime --sign - "$app"
 codesign --verify --deep --strict "$app"
 
 rm -f "$out/PurrKeep-Helper.zip"

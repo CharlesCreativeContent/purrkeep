@@ -40,7 +40,7 @@ iOS doesn't let apps copy files to a computer over the charging cable, so this w
 
 Click **Change…** in the window to back up somewhere else, such as a drive plugged into the Mac.
 
-To build the app yourself you need Xcode and Go: `mac/build.sh build/mac`.
+To build the app yourself you need Xcode and Go: `mac/build.sh build/mac`. To share it without the security warning, sign and notarize it with `mac/notarize.sh`.
 
 ### Windows, Linux, or from the command line
 
@@ -70,6 +70,8 @@ The connection is encrypted. The QR code carries the helper's certificate finger
 | `Packages/PurrKeepCore` | Grouping, backup writing and checking, and the record of what's backed up. No UI, and tests run on Mac or Linux |
 | `helper` | The computer helper, in Go |
 | `mac` | The Mac app around the helper |
+| `docs` | The help page and privacy policy, served by GitHub Pages |
+| `AppStore.md` | Text and answers for the App Store listing |
 | `ci` | Runs the app in a simulator against a real helper |
 
 ```bash
