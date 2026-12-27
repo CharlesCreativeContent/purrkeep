@@ -52,12 +52,3 @@ struct CatFace: View {
         .accessibilityHidden(true)
     }
 }
-
-#Preview {
-    VStack {
-        CatFace()
-        CatFace(mood: .curious)
-        CatFace(mood: .asleep)
-    }
-    .padding(60)
-}

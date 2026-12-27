@@ -1,5 +1,9 @@
 name: CI
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main] # other branches are tested through their pull request
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -36,6 +40,22 @@ jobs:
         with:
           name: purrkeep-helper
           path: helper/dist
+
+  mac-helper:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: helper/go.mod
+          cache-dependency-path: helper/go.sum
+      - run: mac/build.sh "$RUNNER_TEMP/mac"
+      - run: mac/smoke-test.sh "$RUNNER_TEMP/mac/PurrKeep Helper.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PurrKeep-Helper-for-Mac
+          path: ${{ runner.temp }}/mac/PurrKeep-Helper.zip
 
   app:
     strategy:

@@ -46,10 +46,11 @@ enum PhotoLibrary {
         return entries
     }
 
-    /// Copies every part of an item: the original, the video half of a Live Photo, and any edits.
+    /// Copies the pictures and videos in an item: the original, the edited version if there is one,
+    /// and the video half of a Live Photo. Leaves out iPhone's own editing data.
     /// Blocks until the copies have been verified, so call it off the main thread.
     static func backUp(_ entry: Entry, to destination: any BackupDestination) throws -> [BackedUpFile] {
-        let resources = PHAssetResource.assetResources(for: entry.asset)
+        let resources = PHAssetResource.assetResources(for: entry.asset).filter { !isEditingData($0.type) }
         guard let original = resources.first(where: { $0.type == .photo || $0.type == .video }) ?? resources.first else {
             throw BackupError.empty
         }
@@ -100,12 +101,19 @@ enum PhotoLibrary {
         }
     }
 
+    /// The edit recipe and in-between versions, which only matter to the Photos app. Types this doesn't
+    /// know are backed up, so nothing is lost if Apple adds a new kind of picture.
+    private static func isEditingData(_ type: PHAssetResourceType) -> Bool {
+        switch type {
+        case .adjustmentData, .adjustmentBasePhoto, .adjustmentBaseVideo, .adjustmentBasePairedVideo, .photoProxy: true
+        default: false
+        }
+    }
+
     private static func part(_ type: PHAssetResourceType) -> BackupNaming.Part {
         switch type {
         case .photo, .video, .audio, .pairedVideo, .alternatePhoto: .original
         case .fullSizePhoto, .fullSizeVideo, .fullSizePairedVideo: .edited
-        case .adjustmentData: .adjustments
-        case .adjustmentBasePhoto, .adjustmentBaseVideo, .adjustmentBasePairedVideo: .editBase
         default: .other
         }
     }

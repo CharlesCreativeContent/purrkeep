@@ -7,10 +7,12 @@ import (
 	"crypto/tls"
 	_ "embed"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -21,6 +23,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/skip2/go-qrcode"
@@ -39,9 +42,10 @@ func main() {
 	port := flag.Int("port", 7877, "port to listen on")
 	configDir := flag.String("config", filepath.Join(config, "PurrKeep"), "folder for the helper's own settings")
 	noBrowser := flag.Bool("no-browser", false, "print the pairing link instead of opening the QR page")
+	app := flag.Bool("app", false, "used by the Mac app: report progress as JSON and stop when stdin closes")
 	flag.Parse()
 
-	if err := run(*dir, *configDir, *port, *noBrowser); err != nil {
+	if err := run(*dir, *configDir, *port, *noBrowser, *app); err != nil {
 		fmt.Fprintln(os.Stderr, "\nPurrKeep helper stopped:", err)
 		if runtime.GOOS == "windows" { // keep a double-clicked window open long enough to read
 			fmt.Fprintln(os.Stderr, "Press Enter to close.")
@@ -51,7 +55,7 @@ func main() {
 	}
 }
 
-func run(dir, configDir string, port int, noBrowser bool) error {
+func run(dir, configDir string, port int, noBrowser, app bool) error {
 	dir, err := filepath.Abs(dir)
 	if err != nil {
 		return err
@@ -69,8 +73,18 @@ func run(dir, configDir string, port int, noBrowser bool) error {
 		return fmt.Errorf("port %d is taken; is the helper already running? (%w)", port, err)
 	}
 
+	notify := func(Event) {}
+	if app {
+		var mu sync.Mutex
+		out := json.NewEncoder(os.Stdout)
+		notify = func(e Event) {
+			mu.Lock()
+			defer mu.Unlock()
+			out.Encode(e)
+		}
+	}
 	server := &http.Server{
-		Handler:           NewAPI(store, ident.Token),
+		Handler:           NewAPI(store, ident.Token, notify),
 		TLSConfig:         &tls.Config{Certificates: []tls.Certificate{ident.Cert}, MinVersion: tls.VersionTLS12},
 		ReadHeaderTimeout: 15 * time.Second,
 		IdleTimeout:       2 * time.Minute,
@@ -80,6 +94,25 @@ func run(dir, configDir string, port int, noBrowser bool) error {
 	go func() { failed <- server.ServeTLS(listener, "", "") }()
 
 	link := func() string { return pairingLink(ident, port) }
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	if app {
+		go func() {
+			io.Copy(io.Discard, os.Stdin) // ends when the app quits, even if it crashed
+			stop()
+		}()
+		go func() {
+			// The link lists this computer's addresses, so it changes along with the network.
+			for last := ""; ; time.Sleep(3 * time.Second) {
+				if now := link(); now != last {
+					notify(Event{Event: "ready", Link: now, Dir: dir})
+					last = now
+				}
+			}
+		}()
+		return serve(ctx, server, failed)
+	}
+
 	fmt.Println("PurrKeep helper is running.")
 	fmt.Println("Saving to:", dir)
 	if noBrowser {
@@ -93,9 +126,10 @@ func run(dir, configDir string, port int, noBrowser bool) error {
 		openBrowser(page)
 	}
 	fmt.Println("Leave this window open while backing up. Press Ctrl+C to stop.")
+	return serve(ctx, server, failed)
+}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer stop()
+func serve(ctx context.Context, server *http.Server, failed <-chan error) error {
 	select {
 	case err := <-failed:
 		return err

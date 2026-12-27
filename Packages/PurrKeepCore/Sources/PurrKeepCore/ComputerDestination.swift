@@ -156,7 +156,7 @@ private final class HelperClient: @unchecked Sendable {
         }.resume()
         done.wait()
         guard let result else {
-            throw BackupError.unavailable("Can't reach \(pairing.name). Check that the PurrKeep helper is running and that both are on the same Wi-Fi.")
+            throw BackupError.unavailable("Can't reach \(pairing.name). Check that PurrKeep Helper is open there and that both are on the same Wi-Fi.")
         }
         return result
     }

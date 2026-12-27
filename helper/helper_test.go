@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
@@ -19,6 +20,7 @@ type fixture struct {
 	t    *testing.T
 	root string
 	api  http.Handler
+	seen []Event
 }
 
 func setup(t *testing.T) *fixture {
@@ -27,7 +29,9 @@ func setup(t *testing.T) *fixture {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &fixture{t, root, NewAPI(s, "secret")}
+	f := &fixture{t: t, root: root}
+	f.api = NewAPI(s, "secret", func(e Event) { f.seen = append(f.seen, e) })
+	return f
 }
 
 func (f *fixture) do(method, target string, body []byte) (int, map[string]any) {
@@ -90,6 +94,16 @@ func TestUpload(t *testing.T) {
 		t.Error("missing file:", code)
 	}
 	f.noPartials()
+}
+
+func TestReportsProgress(t *testing.T) {
+	f := setup(t)
+	f.do("GET", "/v1/info", nil)
+	f.put("a.jpg", "hello")
+	want := []Event{{Event: "connected"}, {Event: "saved", Path: "a.jpg", Size: 5}}
+	if !slices.Equal(f.seen, want) {
+		t.Errorf("got %v", f.seen)
+	}
 }
 
 func TestNeverOverwrites(t *testing.T) {
