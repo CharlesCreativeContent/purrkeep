@@ -76,7 +76,7 @@ final class AppModel {
             fatalError("Can't open PurrKeep's own storage: \(error)")
         }
         review = .load(from: reviewURL)
-        window = UserDefaults.standard.object(forKey: "window") as? Int ?? 5
+        window = UserDefaults.standard.object(forKey: "window") as? Int ?? 10
         #if DEBUG
         if let link = ProcessInfo.processInfo.environment["PURRKEEP_PAIR"].flatMap(URL.init(string:)),
            let pairing = Pairing(url: link) {
