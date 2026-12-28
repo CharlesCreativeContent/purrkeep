@@ -33,6 +33,7 @@ struct LitterBoxView: View {
                                                     .shadow(radius: 3).padding(8)
                                             }
                                         }
+                                        .contentShape(.rect)
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(model.item(id)?.kind == .video ? "Video" : "Photo")
