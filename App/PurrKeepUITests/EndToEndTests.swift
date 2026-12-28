@@ -46,6 +46,16 @@ final class EndToEndTests: XCTestCase {
         app.buttons["start"].tap()
         XCTAssertTrue(app.buttons["tile-2"].waitForExistence(timeout: patience))
         XCTAssertFalse(app.buttons["tile-3"].exists)
+
+        // The second photo is wide, so it's trimmed to fit. Its hidden side must not catch taps
+        // near the edge of the first photo.
+        let edge = app.buttons["tile-0"].coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5))
+        edge.tap()
+        waitUntil(app.buttons["tile-0"], "value == 'Keeping'")
+        XCTAssertEqual(app.buttons["tile-1"].value as? String, "Not keeping")
+        edge.tap()
+        waitUntil(app.buttons["tile-0"], "value == 'Not keeping'")
+
         app.buttons["tile-1"].tap()
         let decide = app.buttons["decide"]
         XCTAssertEqual(decide.label, "Keep 1, remove 2")

@@ -98,6 +98,7 @@ private struct BatchView: View {
                         .padding(10)
                 }
                 .overlay(alignment: .bottomLeading) { badge(item).padding(10) }
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.selection, trigger: isKept)

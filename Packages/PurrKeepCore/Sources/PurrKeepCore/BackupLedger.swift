@@ -50,10 +50,12 @@ public final class BackupLedger {
         }
     }
 
-    /// Asks the destination whether the backup is still all there.
+    /// Asks the destination whether the backup is still all there. Edit recipes saved by early versions
+    /// don't count, so they can be deleted from the backup.
     public static func isIntact(_ entry: Entry, on destination: any BackupDestination) throws -> Bool {
-        guard !entry.files.isEmpty, entry.destinationID == destination.id else { return false }
-        return try entry.files.allSatisfy { try destination.size(ofFileAt: $0.path) == $0.size }
+        let files = entry.files.filter { !BackupNaming.isEditRecipe(fileName: $0.path) }
+        guard !files.isEmpty, entry.destinationID == destination.id else { return false }
+        return try files.allSatisfy { try destination.size(ofFileAt: $0.path) == $0.size }
     }
 
     private func key(_ item: String, _ destination: String) -> String { "\(destination)|\(item)" }

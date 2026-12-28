@@ -12,11 +12,14 @@ struct AssetThumbnail: View {
             ZStack {
                 Color.secondary.opacity(0.15)
                 if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    // Clipping only hides what sticks out. Without this, the hidden sides of a wide
+                    // photo would catch taps meant for the photo next to it.
+                    Image(uiImage: image).resizable().scaledToFill().allowsHitTesting(false)
                 }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .clipped()
+            .contentShape(.rect)
             .task(id: asset?.localIdentifier) {
                 guard let asset else { return }
                 let size = CGSize(width: geometry.size.width * scale, height: geometry.size.height * scale)
