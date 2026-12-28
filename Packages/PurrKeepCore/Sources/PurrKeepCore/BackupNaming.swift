@@ -14,6 +14,11 @@ public enum BackupNaming {
         }
     }
 
+    /// True for iPhone's edit recipes, which hold no picture or video and are no use in a backup.
+    public static func isEditRecipe(fileName: String) -> Bool {
+        ["aae", "plist"].contains((fileName as NSString).pathExtension.lowercased())
+    }
+
     /// e.g. `2026/2026-12/20261225-140322_IMG_1234_9f86d081.HEIC`.
     ///
     /// The same version of the same item always gets the same path, so an interrupted backup or a

@@ -49,6 +49,14 @@ final class NamingTests: XCTestCase {
     func testLivePhotoPartsShareAStem() {
         XCTAssertEqual((path() as NSString).deletingPathExtension, (path(resource: "IMG_1.MOV") as NSString).deletingPathExtension)
     }
+    func testEditRecipes() {
+        for name in ["IMG_1.AAE", "IMG_1.aae", "Adjustments.plist", "2026/x_adjustments.plist"] {
+            XCTAssertTrue(BackupNaming.isEditRecipe(fileName: name), name)
+        }
+        for name in ["IMG_1.HEIC", "IMG_1.MOV", "IMG_1.DNG", "FullSizeRender.jpg", "aae"] {
+            XCTAssertFalse(BackupNaming.isEditRecipe(fileName: name), name)
+        }
+    }
     func testHostileNames() {
         let p = path(original: "../../e:vil*?.JPG", resource: "x.J/P")
         XCTAssertFalse(p.contains(".."))
@@ -146,6 +154,13 @@ final class FolderDestinationTests: XCTestCase {
         XCTAssertNil(ledger.entry(for: MediaItem(id: "1", kind: .photo, createdAt: nil, modifiedAt: Date()), destinationID: d.id), "edited since")
 
         XCTAssertTrue(try BackupLedger.isIntact(entry, on: d))
+        // Deleting an old edit recipe is fine, but a recipe alone isn't a backup.
+        let recipe = BackedUpFile(path: "a.AAE", size: 9, sha256: "")
+        func made(_ files: [BackedUpFile]) -> BackupLedger.Entry {
+            .init(itemID: "1", destinationID: d.id, modifiedAt: nil, files: files)
+        }
+        XCTAssertTrue(try BackupLedger.isIntact(made([file, recipe]), on: d))
+        XCTAssertFalse(try BackupLedger.isIntact(made([recipe]), on: d))
         try Data("ab".utf8).write(to: d.root.appendingPathComponent("a.jpg"))
         XCTAssertFalse(try BackupLedger.isIntact(entry, on: d))
         try FileManager.default.removeItem(at: d.root.appendingPathComponent("a.jpg"))

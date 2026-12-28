@@ -50,7 +50,7 @@ enum PhotoLibrary {
     /// and the video half of a Live Photo. Leaves out iPhone's own editing data.
     /// Blocks until the copies have been verified, so call it off the main thread.
     static func backUp(_ entry: Entry, to destination: any BackupDestination) throws -> [BackedUpFile] {
-        let resources = PHAssetResource.assetResources(for: entry.asset).filter { !isEditingData($0.type) }
+        let resources = PHAssetResource.assetResources(for: entry.asset).filter { !isEditingData($0) }
         guard let original = resources.first(where: { $0.type == .photo || $0.type == .video }) ?? resources.first else {
             throw BackupError.empty
         }
@@ -102,11 +102,13 @@ enum PhotoLibrary {
     }
 
     /// The edit recipe and in-between versions, which only matter to the Photos app. Types this doesn't
-    /// know are backed up, so nothing is lost if Apple adds a new kind of picture.
-    private static func isEditingData(_ type: PHAssetResourceType) -> Bool {
-        switch type {
-        case .adjustmentData, .adjustmentBasePhoto, .adjustmentBaseVideo, .adjustmentBasePairedVideo, .photoProxy: true
-        default: false
+    /// know are backed up, so nothing is lost if Apple adds a new kind of picture. The name is checked
+    /// too, because Photos also hands out `.aae` recipes under a type that isn't in the public list.
+    private static func isEditingData(_ resource: PHAssetResource) -> Bool {
+        if BackupNaming.isEditRecipe(fileName: resource.originalFilename) { return true }
+        switch resource.type {
+        case .adjustmentData, .adjustmentBasePhoto, .adjustmentBaseVideo, .adjustmentBasePairedVideo, .photoProxy: return true
+        default: return false
         }
     }
 
